@@ -1,6 +1,7 @@
 // FIT24 - Admin ERP & Client Management System Logic
 
 let convertingLeadId = null;
+let latestSyncedLeadId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
   initAdminTabs();
@@ -745,11 +746,19 @@ function renderLeadsTable(searchQuery = "", filterStatus = "ALL", filterSource =
       : `Hi ${lead.name}! Greetings from FIT24 Premium Fitness Club, TB Road, Hosdurg, Kanhangad.\n\nWe received your inquiry regarding ${lead.interest || 'VIP Membership'}.\n\nWhen would be a convenient time for you to drop by for a private club walkthrough and facility tour?`;
     const waText = encodeURIComponent(greetingMsg);
 
+    const isRecentlySynced = latestSyncedLeadId === lead.id;
+    const rowClasses = isRecentlySynced
+      ? 'border-y-2 border-cyan-400 bg-cyan-950/40 transition-all shadow-lg shadow-cyan-500/20'
+      : 'border-b border-white/5 hover:bg-white/[0.02] transition-colors';
+
     return `
-      <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+      <tr class="${rowClasses}">
         <!-- Prospect Info -->
         <td class="py-3 px-4">
-          <div class="font-bold text-white text-xs">${lead.name}</div>
+          <div class="font-bold text-white text-xs flex items-center gap-1.5">
+            <span>${lead.name}</span>
+            ${isRecentlySynced ? '<span class="px-1.5 py-0.5 bg-cyan-400 text-black text-[9px] font-mono font-bold animate-pulse uppercase">JUST SYNCED</span>' : ''}
+          </div>
           <div class="text-[10px] text-zinc-500 font-mono mt-0.5">${lead.createdAt || 'Recently'}</div>
         </td>
 
@@ -917,98 +926,131 @@ function renderLeadSourceBadge(source = "Website") {
 
 // Telephony Lead Integration (TeleCRM style phone call logger / webhook simulator)
 window.testIncomingCallSync = function(testPhone = "6238920442") {
-  const cleanNum = testPhone.replace(/\D/g, "");
-  const formattedPhone = cleanNum.length === 10 ? `+91 ${cleanNum.slice(0, 5)} ${cleanNum.slice(5)}` : (testPhone.startsWith("+") ? testPhone : `+91 ${cleanNum}`);
-  
-  // Play alert audio chime
-  if (window.fit24Scanner && typeof window.fit24Scanner.playSuccessBeep === "function") {
-    window.fit24Scanner.playSuccessBeep();
-  }
+  try {
+    const cleanNum = testPhone.replace(/\D/g, "");
+    const formattedPhone = cleanNum.length === 10 ? `+91 ${cleanNum.slice(0, 5)} ${cleanNum.slice(5)}` : (testPhone.startsWith("+") ? testPhone : `+91 ${cleanNum}`);
+    
+    // Play alert audio chime
+    if (window.fit24Scanner && typeof window.fit24Scanner.playSuccessBeep === "function") {
+      try { window.fit24Scanner.playSuccessBeep(); } catch (e) {}
+    }
 
-  const leads = window.fit24Store.getLeads() || [];
-  const existingIndex = leads.findIndex(l => (l.phone || "").replace(/\D/g, "").endsWith(cleanNum.slice(-10)));
-  const now = new Date();
-  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const dateStr = now.toISOString().split("T")[0];
+    const store = window.fit24Store.getStore();
+    if (!store.leads) store.leads = [];
+    const existingIndex = store.leads.findIndex(l => (l.phone || "").replace(/\D/g, "").endsWith(cleanNum.slice(-10)));
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-  let targetLead;
-  if (existingIndex >= 0) {
-    targetLead = leads[existingIndex];
-    targetLead.notes = `[Telephony Call Log at ${timeStr}]: Incoming inquiry received on club phone (+91 62389 20442). Caller requested membership tour & VIP pricing.\n` + (targetLead.notes || "");
-    if (targetLead.status === "Lost") targetLead.status = "New";
-    // Move to top of pipeline
-    leads.splice(existingIndex, 1);
-    leads.unshift(targetLead);
-    window.fit24Store.saveLeads(leads);
-  } else {
-    targetLead = {
-      id: "lead-call-" + Date.now(),
-      name: `Inquiry Caller (${cleanNum.slice(-4)})`,
-      phone: formattedPhone,
-      email: `caller.${cleanNum.slice(-4)}@fit24.in`,
-      interest: "PRIME (Gym + Recovery)",
-      source: "Phone Call (Incoming)",
-      status: "New",
-      notes: `[Telephony Call Log at ${timeStr}]: Incoming inquiry received on club phone (+91 62389 20442). Caller asked about timings, trainers, and recovery facilities.`,
-      createdAt: "Today"
-    };
-    window.fit24Store.addLead(targetLead);
-  }
+    let targetLead;
+    if (existingIndex >= 0) {
+      targetLead = store.leads[existingIndex];
+      targetLead.notes = `[Telephony Call Log at ${timeStr}]: Incoming inquiry received on club phone (+91 62389 20442). Caller requested membership tour & VIP pricing.\n` + (targetLead.notes || "");
+      if (targetLead.status === "Lost") targetLead.status = "New";
+      // Move to top of pipeline
+      store.leads.splice(existingIndex, 1);
+      store.leads.unshift(targetLead);
+    } else {
+      targetLead = {
+        id: "lead-call-" + Date.now(),
+        name: `Inquiry Caller (${cleanNum.slice(-4)})`,
+        phone: formattedPhone,
+        email: `caller.${cleanNum.slice(-4)}@fit24.in`,
+        interest: "PRIME (Gym + Recovery)",
+        source: "Phone Call (Incoming)",
+        status: "New",
+        notes: `[Telephony Call Log at ${timeStr}]: Incoming inquiry received on club phone (+91 62389 20442). Caller asked about timings, trainers, and recovery facilities.`,
+        createdAt: "Today"
+      };
+      store.leads.unshift(targetLead);
+    }
 
-  // Switch to leads tab if not already on it
-  const leadsTabBtn = document.querySelector('[data-tab="tab-leads"]');
-  if (leadsTabBtn) {
-    leadsTabBtn.click();
-  } else {
+    // Persist to storage
+    window.fit24Store.saveStore(store);
+    latestSyncedLeadId = targetLead.id;
+
+    // Switch to leads tab if not already on it
+    const leadsTabBtn = document.querySelector('[data-tab="tab-leads"]');
+    if (leadsTabBtn && !leadsTabBtn.classList.contains("bg-[#ff0033]")) {
+      leadsTabBtn.click();
+    }
     renderLeadsTable();
-  }
 
-  // Display TeleCRM-style toast notification
-  let toast = document.getElementById("fit24-telephony-toast");
-  if (!toast) {
-    toast = document.createElement("div");
-    toast.id = "fit24-telephony-toast";
-    toast.className = "fixed bottom-6 right-6 z-[9999] max-w-md bg-[#0a0a0f] border-2 border-cyan-400 p-4 shadow-2xl shadow-cyan-500/20 text-white transition-all transform duration-300";
-    document.body.appendChild(toast);
-  }
-
-  const cleanPhoneLink = (targetLead.phone || "").replace(/[^0-9]/g, "");
-  const waUrl = `https://wa.me/${cleanPhoneLink}?text=${encodeURIComponent(`Hi ${targetLead.name}! Thank you for calling FIT24 Kanhangad (+91 62389 20442). Would you like to schedule a private tour of the gym, sauna & recovery plunge?`)}`;
-
-  toast.innerHTML = `
-    <div class="flex items-start gap-3">
-      <div class="w-10 h-10 bg-cyan-500/20 border border-cyan-500/50 flex items-center justify-center text-cyan-400 text-lg font-bold flex-shrink-0 animate-pulse">
-        📞
-      </div>
-      <div class="flex-1">
-        <div class="flex items-center justify-between">
-          <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">Telephony Call Auto-Captured</span>
-          <span class="text-[10px] text-zinc-500 font-mono">${timeStr}</span>
+    // Show live banner above table
+    const banner = document.getElementById("lead-live-call-banner");
+    if (banner) {
+      banner.classList.remove("hidden");
+      banner.innerHTML = `
+        <div class="flex items-center gap-3">
+          <span class="text-2xl animate-pulse">📞</span>
+          <div>
+            <div class="text-[10px] font-bold text-cyan-300 uppercase tracking-wider font-mono">Telephony Webhook Triggered &bull; ${timeStr}</div>
+            <div class="text-sm font-bold text-white font-mono mt-0.5">${targetLead.name} (<span class="text-cyan-300">${targetLead.phone}</span>) logged to pipeline!</div>
+          </div>
         </div>
-        <div class="text-sm font-bold text-white mt-0.5">${targetLead.name} &bull; <span class="font-mono text-cyan-300">${targetLead.phone}</span></div>
-        <div class="text-xs text-zinc-400 mt-1 line-clamp-1">Inquiry logged to Front Desk pipeline automatically via SIM/Telephony sync.</div>
-        <div class="mt-3 flex items-center gap-2">
-          <a href="${waUrl}" target="_blank" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-bold uppercase transition-all flex items-center gap-1">
+        <div class="flex items-center gap-2">
+          <a href="https://wa.me/${cleanNum}?text=${encodeURIComponent(`Hi ${targetLead.name}! Thank you for calling FIT24 Kanhangad (+91 62389 20442). Would you like to schedule a private tour?`)}" target="_blank" class="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold uppercase transition-all">
             💬 WhatsApp
           </a>
-          <button onclick="window.openConvertLeadModal('${targetLead.id}'); document.getElementById('fit24-telephony-toast').classList.add('hidden')" class="px-2.5 py-1 bg-[#ff0033] hover:bg-white hover:text-black text-white text-[11px] font-mono font-bold uppercase transition-all">
+          <button onclick="window.openConvertLeadModal('${targetLead.id}')" class="px-3 py-1 bg-[#ff0033] hover:bg-white hover:text-black text-white text-xs font-mono font-bold uppercase transition-all">
             ⚡ Convert
           </button>
-          <button onclick="document.getElementById('fit24-telephony-toast').classList.add('hidden')" class="px-2 py-1 text-zinc-400 hover:text-white text-[11px] font-mono">
-            Dismiss
-          </button>
+        </div>
+      `;
+    }
+
+    // Display TeleCRM-style toast notification
+    let toast = document.getElementById("fit24-telephony-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "fit24-telephony-toast";
+      document.body.appendChild(toast);
+    }
+
+    const cleanPhoneLink = (targetLead.phone || "").replace(/[^0-9]/g, "");
+    const waUrl = `https://wa.me/${cleanPhoneLink}?text=${encodeURIComponent(`Hi ${targetLead.name}! Thank you for calling FIT24 Kanhangad (+91 62389 20442). Would you like to schedule a private tour of the gym, sauna & recovery plunge?`)}`;
+
+    toast.className = "fixed bottom-6 right-6 z-[99999] max-w-md bg-[#0e0e12] border-2 border-cyan-400 p-4 shadow-2xl shadow-cyan-500/40 text-white transition-all transform duration-300";
+    toast.style.display = "block";
+    toast.style.opacity = "1";
+    toast.style.transform = "translateY(0)";
+
+    toast.innerHTML = `
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 bg-cyan-500/20 border border-cyan-500/50 flex items-center justify-center text-cyan-400 text-lg font-bold flex-shrink-0 animate-pulse">
+          📞
+        </div>
+        <div class="flex-1">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-bold">Telephony Call Auto-Captured</span>
+            <span class="text-[10px] text-zinc-500 font-mono">${timeStr}</span>
+          </div>
+          <div class="text-sm font-bold text-white mt-0.5">${targetLead.name} &bull; <span class="font-mono text-cyan-300">${targetLead.phone}</span></div>
+          <div class="text-xs text-zinc-400 mt-1 line-clamp-1">Inquiry logged to Front Desk pipeline automatically via SIM/Telephony sync.</div>
+          <div class="mt-3 flex items-center gap-2">
+            <a href="${waUrl}" target="_blank" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-mono font-bold uppercase transition-all flex items-center gap-1">
+              💬 WhatsApp
+            </a>
+            <button onclick="window.openConvertLeadModal('${targetLead.id}'); document.getElementById('fit24-telephony-toast').style.display='none'" class="px-2.5 py-1 bg-[#ff0033] hover:bg-white hover:text-black text-white text-[11px] font-mono font-bold uppercase transition-all">
+              ⚡ Convert
+            </button>
+            <button onclick="document.getElementById('fit24-telephony-toast').style.display='none'" class="px-2 py-1 text-zinc-400 hover:text-white text-[11px] font-mono">
+              Dismiss
+            </button>
+          </div>
         </div>
       </div>
-    </div>
-  `;
-  toast.classList.remove("hidden", "translate-y-10", "opacity-0");
+    `;
 
-  setTimeout(() => {
-    if (toast && !toast.classList.contains("hidden")) {
-      toast.classList.add("translate-y-10", "opacity-0");
-      setTimeout(() => toast.classList.add("hidden"), 300);
-    }
-  }, 9000);
+    setTimeout(() => {
+      if (toast && toast.style.display !== "none") {
+        toast.style.opacity = "0";
+        setTimeout(() => { toast.style.display = "none"; }, 300);
+      }
+    }, 12000);
+  } catch (err) {
+    console.error("Error in testIncomingCallSync:", err);
+    alert(`Incoming Call Logged for ${testPhone}. (Check Console for details)`);
+  }
 };
 
 // 4. Facility Passbook ("What all facilities used")

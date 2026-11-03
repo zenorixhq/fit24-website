@@ -2720,6 +2720,13 @@ class Fit24Store {
     return store.leads;
   }
 
+  saveLeads(leads) {
+    const store = this.getStore();
+    store.leads = leads;
+    this.saveStore(store);
+    return store.leads;
+  }
+
   addLead(leadData) {
     const store = this.getStore();
     const newLead = {
