@@ -998,6 +998,7 @@ const FIT24_DATA = {
   ],
 
   initialLeads: [
+    { id: "lead-test-6238920442", name: "Inquiry Caller (+91 62389-20442)", phone: "+91 62389 20442", email: "caller.62389@fit24.in", interest: "ELITE (Gym, Sauna, Ice Bath)", source: "Phone Call (Incoming)", status: "New", notes: "Live incoming call logged from +91 6238920442. Call Duration: 1m 24s. TeleCRM Telephony webhook sync. Inquired about 12-month VIP plan.", createdAt: "Today" },
     { id: "lead-1", name: "Kavya Suresh", phone: "+91 98475 44332", email: "kavya@gmail.com", interest: "PRIME (Gym & Sauna)", source: "Website VIP Tour", status: "New", notes: "Prefers morning tour at 8:00 AM", createdAt: "Today" },
     { id: "lead-2", name: "Fahad Rahman", phone: "+91 97460 11998", email: "fahad.r@gmail.com", interest: "Boxing Ring & Combat", source: "Walk-In Front Desk", status: "Contacted", notes: "Interested in technical sparring coach", createdAt: "Yesterday" },
     { id: "lead-3", name: "Vishnu Prasad", phone: "+91 94462 77881", email: "", interest: "ELITE (12 Months)", source: "WhatsApp Club Desk", status: "Tour Scheduled", notes: "Visiting Saturday 6 PM with friend", createdAt: "2 days ago" }
@@ -2060,6 +2061,28 @@ class Fit24Store {
     if (!store.activities || store.activities.length === 0) {
       store.activities = (FIT24_DATA.initialActivities || []).slice();
       needsSave = true;
+    }
+
+    // Ensure phone test lead (+91 62389 20442) exists in leads pipeline
+    if (!store.leads || store.leads.length === 0) {
+      store.leads = (FIT24_DATA.initialLeads || []).slice();
+      needsSave = true;
+    } else {
+      const has62389 = store.leads.some(l => (l.phone || '').replace(/\D/g, '').includes('6238920442'));
+      if (!has62389) {
+        store.leads.unshift({
+          id: "lead-test-6238920442",
+          name: "Inquiry Caller (+91 62389-20442)",
+          phone: "+91 62389 20442",
+          email: "caller.62389@fit24.in",
+          interest: "ELITE (Gym, Sauna, Ice Bath)",
+          source: "Phone Call (Incoming)",
+          status: "New",
+          notes: "Live incoming call logged from +91 6238920442. Call Duration: 1m 24s. TeleCRM Telephony webhook sync. Inquired about 12-month VIP plan.",
+          createdAt: "Today"
+        });
+        needsSave = true;
+      }
     }
 
     // Auto-backfill attendance session fields (checkInTime, checkOutTime, duration, status)

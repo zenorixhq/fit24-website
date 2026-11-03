@@ -753,6 +753,9 @@
               </p>
             </div>
             <div class="flex items-center gap-2">
+              <button onclick="window.testIncomingCallSync('6238920442')" class="px-4 py-2.5 bg-black hover:bg-emerald-600 border border-emerald-500/40 text-emerald-400 hover:text-white font-mono text-xs font-bold uppercase transition-all flex items-center gap-1.5 shadow-sm" title="Simulate TeleCRM Incoming Call Webhook with test number 6238920442">
+                <span>📞</span> Test Call Sync (6238920442)
+              </button>
               <button id="open-add-lead-modal" class="px-5 py-2.5 bg-[#ff0033] hover:bg-white hover:text-black font-gymbox text-base uppercase text-white transition-all flex items-center gap-2">
                 <span>➕</span> Add Walk-In Lead
               </button>
@@ -803,6 +806,9 @@
             </select>
             <select id="lead-filter-source" class="bg-black border border-white/20 p-2.5 text-xs text-white focus:outline-none focus:border-[#ff0033] font-mono">
               <option value="ALL">All Acquisition Channels</option>
+              <option value="Phone Call (Incoming)">📞 Phone Call (Incoming)</option>
+              <option value="Phone Call (Missed)">📵 Phone Call (Missed Call)</option>
+              <option value="Meta Ads (Instagram)">🎯 Meta Ads (Instagram / FB)</option>
               <option value="Website VIP Tour">Website VIP Tour</option>
               <option value="Walk-In Front Desk">Walk-In Front Desk</option>
               <option value="WhatsApp Club Desk">WhatsApp Club Desk</option>
@@ -1299,6 +1305,9 @@
               <option value="WhatsApp Club Desk">WhatsApp Club Desk</option>
               <option value="Website VIP Tour">Website VIP Tour</option>
               <option value="Instagram / Social">Instagram / Social</option>
+              <option value="Phone Call (Incoming)">Phone Call (Incoming)</option>
+              <option value="Phone Call (Missed)">Phone Call (Missed Call)</option>
+              <option value="Meta Ads (Instagram / FB)">Meta Ads (Instagram / FB)</option>
               <option value="Member Referral">Member Referral</option>
             </select>
           </div>
