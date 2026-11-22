@@ -1,0 +1,5 @@
+# Cloudflare Pages Clean URL Rewrites
+/admin      /admin.html     200
+/member     /member.html    200
+/trainer    /trainer.html   200
+/proposal   /FIT24_Enterprise_Platform_Overview.html  200
