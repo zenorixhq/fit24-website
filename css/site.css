@@ -454,6 +454,70 @@ h1, h2, h3, h4 { margin: 0; }
   background: var(--red);
 }
 
+/* Lead Inquiry & Tour Booking Form */
+.inquiry-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+}
+.inquiry-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.inquiry-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c0b7bd;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-family: var(--display-font);
+}
+.inquiry-form input, .inquiry-form select, .inquiry-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  background: #0b0b0e;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.inquiry-form input:focus, .inquiry-form select:focus, .inquiry-form textarea:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px rgba(215, 25, 19, 0.3);
+  outline: none;
+}
+.inquiry-success {
+  padding: 24px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: 12px;
+  text-align: center;
+  display: none;
+}
+.inquiry-success h3 {
+  color: #34d399;
+  font-family: var(--display-font);
+  font-size: 24px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.inquiry-success p {
+  color: #d1fae5;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+  .inquiry-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Responsive Media Queries matching reference */
 @media (max-width: 960px) {
   .public { --nav-height: 110px; }

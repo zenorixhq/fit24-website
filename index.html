@@ -20,7 +20,7 @@
       <a href="#disciplines">Facilities</a>
       <a href="#trainers-section" onclick="openModal('coaches-modal'); return false;">Personal training</a>
     </nav>
-    <a class="pill red" href="#memberships">Join FIT24</a>
+    <a class="pill red" href="javascript:void(0)" onclick="openInquiryModal('Membership')">Join FIT24</a>
   </header>
 
   <!-- ================= 2. HERO SECTION ================= -->
@@ -31,7 +31,7 @@
         <p class="hero-copy">Premium fitness club in Kanhangad</p>
         <div class="actions">
           <a class="pill red" href="#memberships">Explore memberships</a>
-          <a class="pill tour" href="https://wa.me/916238920442?text=Hi%20FIT24%2C%20I%27d%20like%20to%20book%20a%20club%20tour." target="_blank">Book a club tour</a>
+          <a class="pill tour" href="javascript:void(0)" onclick="openInquiryModal('tour')">Book a club tour</a>
         </div>
       </div>
     </section>
@@ -141,21 +141,21 @@
           <h3>Pro</h3>
           <p>Gym floor, lockers and fitness guidance.</p>
           <b>₹19,999</b><small> / 12 months</small>
-          <a class="pill glass" href="https://wa.me/916238920442?text=Hi%20FIT24%2C%20I%27m%20interested%20in%20the%2012-month%20Pro%20plan." target="_blank">Enquire about Pro</a>
+          <a class="pill glass" href="javascript:void(0)" onclick="openInquiryModal('Pro', '12 Months')">Enquire about Pro</a>
         </article>
 
         <article class="featured">
           <h3>Prime</h3>
           <p>Pro access plus 6 sauna and 6 ice bath sessions.</p>
           <b>₹29,999</b><small> / 12 months</small>
-          <a class="pill red" href="https://wa.me/916238920442?text=Hi%20FIT24%2C%20I%27m%20interested%20in%20the%2012-month%20Prime%20plan." target="_blank">Enquire about Prime</a>
+          <a class="pill red" href="javascript:void(0)" onclick="openInquiryModal('Prime', '12 Months')">Enquire about Prime</a>
         </article>
 
         <article>
           <h3>Elite</h3>
           <p>12 sauna and 12 ice bath sessions with priority booking.</p>
           <b>₹42,999</b><small> / 12 months</small>
-          <a class="pill glass" href="https://wa.me/916238920442?text=Hi%20FIT24%2C%20I%27m%20interested%20in%20the%2012-month%20Elite%20plan." target="_blank">Enquire about Elite</a>
+          <a class="pill glass" href="javascript:void(0)" onclick="openInquiryModal('Elite', '12 Months')">Enquire about Elite</a>
         </article>
       </div>
 
@@ -401,6 +401,75 @@
     </div>
   </div>
 
+  <!-- ================= 12. MODAL 5: CLUB TOUR & MEMBERSHIP ENQUIRY FORM ================= -->
+  <div id="inquiry-modal" class="studio-modal">
+    <div class="studio-modal-box" style="max-width: 580px;">
+      <button class="studio-modal-close" onclick="closeModal('inquiry-modal')">&times;</button>
+      
+      <div id="inquiry-form-header">
+        <p class="kicker" id="inq-kicker">FIT24 HOSDURG</p>
+        <h2 id="inq-title" style="font-family: var(--display-font); font-size: 28px; text-transform: uppercase;">Book a Club Tour</h2>
+        <p id="inq-desc" style="color: #c0b7bd; font-size: 14px; margin-top: 6px;">Experience our strength floor, boxing arena, and thermal recovery suites in person.</p>
+      </div>
+
+      <!-- Success confirmation block -->
+      <div id="inquiry-success-box" class="inquiry-success">
+        <h3>Enquiry Confirmed</h3>
+        <p id="inquiry-success-text">Thank you! Your details have been routed to the FIT24 front desk team. We will call you back shortly.</p>
+        <div style="margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+          <a id="inquiry-whatsapp-btn" class="pill red" href="#" target="_blank" style="font-size: 13px; min-height: 40px; padding: 8px 18px;">Chat Instantly on WhatsApp</a>
+          <button type="button" class="pill glass" onclick="closeModal('inquiry-modal')" style="font-size: 13px; min-height: 40px; padding: 8px 18px;">Close</button>
+        </div>
+      </div>
+
+      <!-- Form with Phone (No.) and Email (Mail) -->
+      <form id="inquiry-form" class="inquiry-form" onsubmit="handleInquirySubmit(event)">
+        <input type="hidden" id="inq-source" value="Club Tour">
+        
+        <div>
+          <label for="inq-name">Full Name *</label>
+          <input type="text" id="inq-name" required placeholder="e.g. John Doe">
+        </div>
+
+        <div class="inquiry-form-grid">
+          <div>
+            <label for="inq-phone">Phone Number (No.) *</label>
+            <input type="tel" id="inq-phone" required placeholder="e.g. 9876543210" pattern="[0-9+\-\s()]{7,15}">
+          </div>
+          <div>
+            <label for="inq-email">Email Address (Mail) *</label>
+            <input type="email" id="inq-email" required placeholder="e.g. name@example.com">
+          </div>
+        </div>
+
+        <div>
+          <label for="inq-interest">Interested In</label>
+          <select id="inq-interest">
+            <option value="Club Tour & Walkthrough">VIP Club Tour &amp; Facility Walkthrough</option>
+            <option value="Pro Membership">Pro Membership</option>
+            <option value="Prime Membership (Sauna & Ice Bath)">Prime Membership (Sauna &amp; Ice Bath)</option>
+            <option value="Elite Membership (VIP All-Access)">Elite Membership (VIP All-Access)</option>
+            <option value="Personal Coaching Consultation">Personal Coaching Consultation</option>
+            <option value="Ladies-Only Access (11 AM - 3 PM)">Ladies-Only Access (11 AM - 3 PM)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="inq-notes">Preferred Time / Notes (Optional)</label>
+          <textarea id="inq-notes" rows="3" placeholder="Tell us your goals or preferred tour timing..."></textarea>
+        </div>
+
+        <button type="submit" class="pill red" style="width: 100%; min-height: 46px; margin-top: 8px; font-size: 14px; text-transform: uppercase;">
+          Submit Enquiry &rarr;
+        </button>
+        
+        <p style="font-size: 11px; color: #777; text-align: center; margin-top: 6px;">
+          🔒 Your details are kept private. Front desk responds within 15 minutes during operating hours.
+        </p>
+      </form>
+    </div>
+  </div>
+
   <!-- ================= 13. CLIENT INTERACTIVITY LOGIC ================= -->
   <script>
     function openModal(id) {
@@ -411,6 +480,131 @@
     function closeModal(id) {
       const modal = document.getElementById(id);
       if (modal) modal.classList.remove('active');
+    }
+
+    function openInquiryModal(type, duration) {
+      const form = document.getElementById('inquiry-form');
+      const successBox = document.getElementById('inquiry-success-box');
+      const kicker = document.getElementById('inq-kicker');
+      const title = document.getElementById('inq-title');
+      const desc = document.getElementById('inq-desc');
+      const interest = document.getElementById('inq-interest');
+      const source = document.getElementById('inq-source');
+
+      if (form) {
+        form.reset();
+        form.style.display = 'grid';
+      }
+      if (successBox) {
+        successBox.style.display = 'none';
+      }
+
+      if (type === 'tour') {
+        if (source) source.value = 'Club Tour';
+        if (kicker) kicker.innerText = 'FIT24 HOSDURG';
+        if (title) title.innerText = 'Book a Club Tour';
+        if (desc) desc.innerText = 'Experience our strength floor, boxing arena, and thermal recovery suites in person with a guided walkthrough.';
+        if (interest) interest.value = 'Club Tour & Walkthrough';
+      } else {
+        const planName = type || 'Membership';
+        const durLabel = duration ? ` (${duration})` : '';
+        if (source) source.value = `${planName}${durLabel}`;
+        if (kicker) kicker.innerText = 'MEMBERSHIP ENQUIRY';
+        if (title) title.innerText = `Enquire about ${planName}`;
+        if (desc) desc.innerText = `Get exclusive rates, locker options, and full privilege details for the ${planName}${durLabel} plan.`;
+
+        if (interest) {
+          if (planName.toLowerCase().includes('pro')) {
+            interest.value = 'Pro Membership';
+          } else if (planName.toLowerCase().includes('prime')) {
+            interest.value = 'Prime Membership (Sauna & Ice Bath)';
+          } else if (planName.toLowerCase().includes('elite')) {
+            interest.value = 'Elite Membership (VIP All-Access)';
+          } else {
+            interest.value = 'Club Tour & Walkthrough';
+          }
+        }
+      }
+
+      closeModal('pricing-matrix-modal');
+      openModal('inquiry-modal');
+    }
+
+    function handleInquirySubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('inq-name').value.trim();
+      const phone = document.getElementById('inq-phone').value.trim();
+      const email = document.getElementById('inq-email').value.trim();
+      const interest = document.getElementById('inq-interest').value;
+      const notes = document.getElementById('inq-notes').value.trim();
+      const source = document.getElementById('inq-source').value || 'Website Enquiry';
+
+      const newLead = {
+        id: 'lead-' + Date.now(),
+        name: name,
+        phone: phone,
+        email: email,
+        interest: interest,
+        notes: notes,
+        source: source,
+        status: 'New',
+        createdAt: new Date().toISOString()
+      };
+
+      // Sync lead directly to Admin Desk ERP state
+      try {
+        const erpKey = 'fit24-desk-preview-v2';
+        let erpState = JSON.parse(localStorage.getItem(erpKey) || '{}');
+        if (!erpState.leads || !Array.isArray(erpState.leads)) {
+          erpState.leads = [];
+        }
+        erpState.leads.unshift({
+          id: newLead.id,
+          name: newLead.name,
+          phone: newLead.phone,
+          email: newLead.email,
+          plan: newLead.interest,
+          status: 'Trial Booked',
+          assigned: 'Front Desk',
+          source: newLead.source,
+          notes: newLead.notes || 'Inquiry submitted from FIT24 website form'
+        });
+        localStorage.setItem(erpKey, JSON.stringify(erpState));
+      } catch (err) {
+        console.warn('ERP lead sync notice:', err);
+      }
+
+      try {
+        let rawLeads = JSON.parse(localStorage.getItem('fit24_leads') || '[]');
+        rawLeads.unshift(newLead);
+        localStorage.setItem('fit24_leads', JSON.stringify(rawLeads));
+      } catch (err) {
+        console.warn('Raw lead storage notice:', err);
+      }
+
+      // Pre-filled WhatsApp direct message fallback
+      const deskPhone = '916238920442';
+      const waMsg = encodeURIComponent(
+        `Hi FIT24 Desk! I just submitted an inquiry on your website.\n` +
+        `• Name: ${name}\n` +
+        `• Phone: ${phone}\n` +
+        `• Email: ${email}\n` +
+        `• Interest: ${interest}\n` +
+        (notes ? `• Note: ${notes}\n` : '')
+      );
+      const waUrl = `https://wa.me/${deskPhone}?text=${waMsg}`;
+
+      const form = document.getElementById('inquiry-form');
+      const successBox = document.getElementById('inquiry-success-box');
+      const successText = document.getElementById('inquiry-success-text');
+      const waBtn = document.getElementById('inquiry-whatsapp-btn');
+
+      if (form) form.style.display = 'none';
+      if (successText) {
+        successText.innerHTML = `Thank you, <strong>${name}</strong>! Your inquiry for <strong>${interest}</strong> has been logged.<br><br>We have recorded your phone (<strong>${phone}</strong>) and email (<strong>${email}</strong>). Our front desk team will contact you shortly.`;
+      }
+      if (waBtn) waBtn.href = waUrl;
+      if (successBox) successBox.style.display = 'block';
     }
 
     // Close on backdrop click
@@ -471,21 +665,21 @@
           <h3>Pro</h3>
           <p>Gym floor, lockers and fitness guidance.</p>
           <b>₹${data.pro.price.toLocaleString('en-IN')}</b><small> / ${data.pro.sub}</small>
-          <a class="pill glass" href="https://wa.me/916238920442?text=Hi%20FIT24%2C%20I%27m%20interested%20in%20the%20${months}-month%20Pro%20plan." target="_blank">Enquire Pro</a>
+          <a class="pill glass" href="javascript:void(0)" onclick="openInquiryModal('Pro', '${months} Months')">Enquire Pro</a>
         </article>
 
         <article class="featured">
           <h3>Prime</h3>
           <p>Pro access plus thermal recovery sauna & ice bath.</p>
           <b>₹${data.prime.price.toLocaleString('en-IN')}</b><small> / ${data.prime.sub}</small>
-          <a class="pill red" href="https://wa.me/916238920442?text=Hi%20FIT24%2C%20I%27m%20interested%20in%20the%20${months}-month%20Prime%20plan." target="_blank">Enquire Prime</a>
+          <a class="pill red" href="javascript:void(0)" onclick="openInquiryModal('Prime', '${months} Months')">Enquire Prime</a>
         </article>
 
         <article>
           <h3>Elite</h3>
           <p>Priority booking, luxury recovery suite and VIP coaching.</p>
           <b>₹${data.elite.price.toLocaleString('en-IN')}</b><small> / ${data.elite.sub}</small>
-          <a class="pill glass" href="https://wa.me/916238920442?text=Hi%20FIT24%2C%20I%27m%20interested%20in%20the%20${months}-month%20Elite%20plan." target="_blank">Enquire Elite</a>
+          <a class="pill glass" href="javascript:void(0)" onclick="openInquiryModal('Elite', '${months} Months')">Enquire Elite</a>
         </article>
       `;
     }
