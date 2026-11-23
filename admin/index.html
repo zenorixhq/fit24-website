@@ -4,146 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>FIT24 Desk ERP | UI Preview</title>
+  <title>FIT24 Desk | Front Desk &amp; Operations</title>
   <link rel="stylesheet" href="../css/site.css">
   <link rel="stylesheet" href="desk.css">
   <script defer src="desk.js"></script>
 </head>
-<body class="desk">
-  <aside>
-    <a class="wordmark" href="../">FIT<span>24</span></a>
-    <p class="desk-label">DESK ERP</p>
-    <nav aria-label="Desk navigation">
-      <a href="#overview"><i>▦</i>Overview</a>
-      <a href="#schedule"><i>▤</i>Schedule</a>
-      <a href="#members"><i>♙</i>Members</a>
-      <a href="#plans"><i>▱</i>Plans</a>
-    </nav>
-    <a class="back" href="../">View club website</a>
-    <a class="switch-full" href="../admin.html" title="Open Full Operations Engine with Hardware Scanner & Telephony CRM">
-      ⚡ Full Ops Console
+<body class="erp">
+  <header class="topbar">
+    <a class="brand" href="#overview">
+      <span class="brand-mark">24</span>
+      <span><strong>FIT24 DESK</strong><small>Front desk &amp; operations</small></span>
     </a>
-  </aside>
+    <div class="top-actions">
+      <span class="demo">Demo workspace</span>
+      <a class="button secondary-button" href="../trainer.html">Coach portal</a>
+      <a class="button secondary-button" href="../index.html">View website</a>
+    </div>
+  </header>
 
-  <div class="desk-body">
-    <header>
-      <span>FIT24 Kanhangad · TB Road, Hosdurg</span>
-      <div>
-        <span class="preview">Live Preview</span>
-        <span class="avatar" aria-label="Desk administrator">FA</span>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="branch">
+        <span class="branch-icon" aria-hidden="true">⌖</span>
+        <div><strong>Kanhangad</strong><small>TB Road, Hosdurg</small></div>
       </div>
-    </header>
+      <nav aria-label="Front desk navigation" id="navigation"></nav>
+    </aside>
 
-    <main>
-      <div class="desk-title">
-        <div>
-          <p class="eyebrow">CLUB OPERATIONS</p>
-          <h1 id="page-title">Overview</h1>
-        </div>
-        <a class="desk-button" href="#schedule">View schedule</a>
-      </div>
-
-      <!-- OVERVIEW -->
-      <section id="overview" aria-label="Overview">
-        <div class="metrics">
-          <article>
-            <span>Sessions today</span>
-            <strong>3</strong>
-          </article>
-          <article>
-            <span>Active members</span>
-            <strong>128</strong>
-          </article>
-          <article>
-            <span>Completed sessions</span>
-            <strong id="completed">1</strong>
-          </article>
-          <article>
-            <span>Group classes</span>
-            <strong>1</strong>
-          </article>
-        </div>
-
-        <article class="revenue">
-          <div>
-            <p>MEMBERSHIP REVENUE · THIS MONTH</p>
-            <strong>₹48,500</strong>
-            <span>11 membership payments</span>
-          </div>
-          <button class="desk-button" id="revenue">View breakdown</button>
-        </article>
-
-        <div class="desk-grid">
-          <article class="session">
-            <p class="eyebrow">NEXT SESSION</p>
-            <h2>Boxing fundamentals</h2>
-            <p>11:00 AM · Boxing ring · Vikram Das</p>
-            <button class="desk-button" data-session="1">Open session</button>
-          </article>
-
-          <article class="panel">
-            <h2>Membership renewals</h2>
-            <p class="muted">Upcoming renewals due this week</p>
-            <div class="renewal">
-              <strong>Rahul Nambiar</strong>
-              <span>Elite · 18 Oct</span>
-            </div>
-            <div class="renewal">
-              <strong>Kavya Suresh</strong>
-              <span>Prime · 25 Nov</span>
-            </div>
-            <div class="renewal">
-              <strong>Fahad Rahman</strong>
-              <span>Pro · 27 Nov</span>
-            </div>
-            <a class="table-link" href="#members">View all members</a>
-          </article>
-        </div>
-      </section>
-
-      <!-- SCHEDULE -->
-      <section id="schedule" class="panel" hidden>
-        <h2>Today’s sessions</h2>
-        <div id="sessions"></div>
-      </section>
-
-      <!-- MEMBERS -->
-      <section id="members" class="panel" hidden>
-        <label for="member-search" style="font-weight: 700; font-size: 14px;">Search members</label>
-        <input type="search" id="member-search" placeholder="Search by name or plan (e.g. Rahul, Prime)">
-        <div id="member-list"></div>
-      </section>
-
-      <!-- PLANS -->
-      <section id="plans" class="panel" hidden>
-        <h2>Membership plans</h2>
-        <div class="desk-row">
-          <strong>Pro Plan</strong>
-          <span>Gym floor, lockers & fitness orientation</span>
-          <b>₹19,999 / year</b>
-        </div>
-        <div class="desk-row">
-          <strong>Prime Plan</strong>
-          <span>Pro access + 6 sauna & 6 ice bath sessions</span>
-          <b>₹29,999 / year</b>
-        </div>
-        <div class="desk-row">
-          <strong>Elite VIP Plan</strong>
-          <span>12 sauna & 12 ice bath + personal training credits</span>
-          <b>₹42,999 / year</b>
-        </div>
-      </section>
-    </main>
+    <main id="workspace" tabindex="-1" aria-label="Front desk workspace"></main>
   </div>
 
-  <!-- DETAILS DIALOG -->
-  <dialog id="details">
-    <form method="dialog">
-      <button aria-label="Close dialog">×</button>
-    </form>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form method="dialog" class="dismiss"><button aria-label="Close dialog">×</button></form>
     <h2 id="dialog-title"></h2>
-    <p id="dialog-body"></p>
-    <button class="desk-button" id="finish">Mark complete</button>
+    <div id="dialog-content"></div>
   </dialog>
+
+  <div id="notice" role="status" hidden></div>
 </body>
 </html>
