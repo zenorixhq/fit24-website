@@ -27,8 +27,8 @@
   justify-content: space-between;
   align-items: center;
   gap: 18px;
-  min-height: 76px;
   padding: 12px max(24px, calc((100vw - 1536px) / 2));
+  min-height: 72px;
   border-bottom: 1px solid var(--border);
   background: #101011;
   position: sticky;
@@ -41,15 +41,15 @@
   gap: 12px;
 }
 .brand { white-space: nowrap; text-decoration: none; color: inherit; }
-.brand strong { font: 800 17px var(--display); }
+.brand strong { font: 600 16px var(--display); }
 .brand-mark {
   display: grid;
   place-items: center;
-  height: 42px;
-  width: 42px;
+  height: 40px;
+  width: 40px;
   border-radius: 8px;
   background: var(--red);
-  font: 900 20px var(--display);
+  font: 600 18px var(--display);
   color: #ffffff;
 }
 .demo {
@@ -67,7 +67,7 @@
   gap: 32px;
   max-width: 1584px;
   margin: auto;
-  padding: 26px 24px 46px;
+  padding: 24px 24px 48px;
 }
 .sidebar {
   position: sticky;
@@ -77,8 +77,8 @@
   overflow-y: auto;
 }
 .branch {
-  padding: 13px 12px;
-  margin-bottom: 18px;
+  padding: 12px;
+  margin-bottom: 16px;
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--surface);
@@ -87,11 +87,11 @@
   border-radius: 8px;
   background: #2b1a19;
   color: var(--red-text);
-  width: 35px;
-  height: 35px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  font-size: 23px;
+  font-size: 20px;
 }
 .sidebar nav {
   display: grid;
@@ -99,22 +99,20 @@
 }
 .nav-label {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
   color: var(--muted);
-  margin: 15px 12px 4px;
-  font-weight: 700;
+  margin: 20px 12px 6px;
+  font-weight: 500;
 }
 .nav-link {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 10px 12px;
+  gap: 10px;
+  padding: 8px 12px;
   border-radius: 8px;
   color: #c6c6cd;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
-  min-height: 41px;
+  min-height: 36px;
   text-decoration: none;
   transition: background 0.15s ease, color 0.15s ease;
 }
@@ -139,24 +137,23 @@
   margin-left: auto;
   color: var(--red-text);
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 .title-row, .panel-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
   margin-bottom: 20px;
 }
 .title-row {
-  margin: 5px 0 24px;
+  margin: 4px 0 24px;
   align-items: end;
 }
 .title-row h1 {
-  font: 900 clamp(25px, 3vw, 51px) / 1.07 var(--display);
-  letter-spacing: -0.055em;
-  text-transform: uppercase;
+  font: 600 clamp(24px, 2.8vw, 36px) / 1.1 var(--display);
+  letter-spacing: -0.02em;
 }
 .title-row p {
   margin-top: 8px;
@@ -165,24 +162,22 @@
 .title-row .eyebrow {
   margin: 0 0 8px;
   color: var(--red-text);
-  font-weight: 750;
-  font-size: 12px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-weight: 500;
+  font-size: 13px;
 }
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  gap: 7px;
-  padding: 10px 14px;
+  gap: 8px;
+  padding: 8px 16px;
   min-height: 40px;
   border: 1px solid transparent;
   border-radius: 8px;
   background: var(--red);
   color: #ffffff;
-  font-weight: 700 !important;
+  font-weight: 500 !important;
   font-size: 14px !important;
   cursor: pointer;
   text-decoration: none;
@@ -201,31 +196,32 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .metric, .panel {
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--surface);
   min-width: 0;
 }
 .metric {
-  padding: 17px 18px;
+  padding: 16px 20px;
 }
 .metric span {
-  font-weight: 650;
-  color: #dedee4;
-  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted);
+  font-size: 13px;
 }
 .metric strong {
   display: block;
-  font: 900 clamp(30px, 4vw, 48px) / 1.2 var(--display);
-  letter-spacing: -0.06em;
-  margin: 5px 0;
+  font: 600 clamp(28px, 3.2vw, 40px) / 1.2 var(--display);
+  letter-spacing: -0.03em;
+  margin: 4px 0;
+  font-variant-numeric: tabular-nums;
 }
 .metric-accent {
-  background: linear-gradient(145deg, #311817, #171515 82%);
-  border-color: #65302b;
+  background: var(--surface);
+  border-color: var(--border);
 }
 .metric-accent strong {
   color: var(--red-text);
@@ -235,9 +231,9 @@
   margin-bottom: 16px;
 }
 .panel-title h2, .panel h2 {
-  font-size: 19px;
-  letter-spacing: -0.025em;
-  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 .shortcuts, .desk-grid {
   display: grid;
@@ -356,10 +352,8 @@
 }
 .erp th {
   font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
   color: var(--muted);
-  font-weight: 700;
+  font-weight: 500;
 }
 .erp td {
   font-size: 14px;
@@ -378,11 +372,10 @@
 .erp dialog {
   background: var(--surface);
   color: #ffffff;
-  border: 1px solid #4a4a4f;
-  border-radius: 16px;
-  width: min(495px, calc(100% - 28px));
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  width: min(496px, calc(100% - 32px));
   padding: 24px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
 }
 .erp dialog::backdrop {
   background: rgba(0, 0, 0, 0.7);
@@ -425,13 +418,12 @@
   position: fixed;
   bottom: 24px;
   right: 24px;
-  background: #262628;
-  border: 1px solid #515157;
-  padding: 12px 18px;
-  border-radius: 10px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  border-radius: 8px;
   z-index: 9999;
-  font-weight: 600;
-  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  font-weight: 500;
 }
 
 @media (max-width: 1150px) {

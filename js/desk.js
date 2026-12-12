@@ -23,11 +23,11 @@ const initial = {
     {code:'F24-1006',name:'Dr. Priya Nair',phone:'+91 98950 88211',tier:'Elite',coach:'Vikram Das',pt:3,valid:'19 Sep 2027',sauna:10,ice:10,guest:3,wallet:1100,status:'Active',onFloor:false}
   ],
   leads: [
-    {id:101,name:'Inquiry Caller (+91 62389-20442)',contact:'+91 62389 20442',tier:'Elite',channel:'Phone',stage:'New',notes:'Live incoming call logged from +91 6238920442. Call Duration: 1m 24s. Telephony webhook sync.'},
-    {id:1,name:'Sam R.',contact:'+91 98470 12345',tier:'Elite',channel:'Phone',stage:'New',notes:'Asked about sauna and ice bath access.'},
-    {id:2,name:'Tara S.',contact:'+91 98460 54321',tier:'Prime',channel:'Walk-in',stage:'Tour scheduled',notes:'Prefers a tour after 5 PM.'},
-    {id:3,name:'Noah K.',contact:'+91 97450 99887',tier:'Pro',channel:'WhatsApp',stage:'Contacted',notes:'Interested in evening training.'},
-    {id:4,name:'Leena M.',contact:'+91 94460 33221',tier:'Prime',channel:'Website',stage:'New',notes:'Requested membership details.'}
+    {id:101,name:'Arjun Menon',contact:'+91 98470 12345',tier:'Elite',channel:'Phone',stage:'New',notes:'Asked about sauna, ice bath access, and 12-month Elite rates.'},
+    {id:102,name:'Meera Nair',contact:'+91 98460 54321',tier:'Prime',channel:'Walk-in',stage:'Tour scheduled',notes:'Booked a club tour for 5:30 PM today.'},
+    {id:103,name:'Rohan Krishnan',contact:'+91 97450 99887',tier:'Pro',channel:'WhatsApp',stage:'Contacted',notes:'Interested in evening strength & conditioning.'},
+    {id:104,name:'Ananya Das',contact:'+91 94460 33221',tier:'Prime',channel:'Website',stage:'New',notes:'Requested ladies-only hours and Prime plan details.'},
+    {id:105,name:'Karthik Varma',contact:'+91 98951 66778',tier:'Elite',channel:'Phone',stage:'Converted',notes:'Completed tour and signed up for 12-month Elite.'}
   ],
   checkIns:[
     {code:'F24-1001',time:'06:30 AM',method:'QR code'},
@@ -48,9 +48,18 @@ try {
   const saved = localStorage.getItem(key);
   if (saved) {
     state = JSON.parse(saved);
-    // Ensure test caller is present in leads
-    if (!state.leads.some(l => (l.contact||'').includes('6238920442'))) {
-      state.leads.unshift(initial.leads[0]);
+    if (!Array.isArray(state.leads) || !state.leads.length) {
+      state.leads = structuredClone(initial.leads);
+    } else {
+      state.leads = state.leads.map(l => ({
+        id: l.id || Date.now(),
+        name: l.name || 'Prospect',
+        contact: l.contact || [l.phone, l.email].filter(Boolean).join(' · ') || '—',
+        tier: l.tier || (String(l.plan || '').includes('Elite') ? 'Elite' : String(l.plan || '').includes('Prime') ? 'Prime' : 'Pro'),
+        channel: l.channel || (l.source ? 'Website' : 'Phone'),
+        stage: l.stage || (l.status === 'Trial Booked' ? 'Tour scheduled' : 'New'),
+        notes: l.notes || ''
+      }));
     }
   }
 } catch {}
@@ -143,7 +152,7 @@ function directory() {
 function pipeline() {
   const count = stage => state.leads.filter(item=>item.stage===stage).length;
   const actionsHtml = `<div style="display: flex; gap: 8px;">
-    ${button('📞 Test Call Sync (6238920442)','test-call','',true)}
+    ${button('Simulate incoming call','test-call','',true)}
     ${button('Add walk-in lead','new-lead')}
   </div>`;
   return heading('Prospect CRM','Lead pipeline','Track inquiries, tours and membership conversions.',actionsHtml) +
@@ -153,7 +162,7 @@ function pipeline() {
       ['Tours scheduled',count('Tour scheduled'),'Club visits booked'],
       ['Converted members',count('Converted'),`${Math.round(count('Converted')/Math.max(state.leads.length,1)*100)}% conversion rate`]
     ]) +
-    panel('Prospects',`<div class="filters" id="filters"><input aria-label="Search leads" type="search" placeholder="Search name, contact or notes">${select('stage','Lead status',['All statuses',...stages])}${select('channel','Acquisition channel',['All channels',...channels])}</div><div id="results"></div>`,'<span id="count" class="muted"></span>');
+    panel('Prospects',`<div class="filters" id="filters"><input aria-label="Search leads" type="search" placeholder="Search leads">${select('stage','Lead status',['All statuses',...stages])}${select('channel','Acquisition channel',['All channels',...channels])}</div><div id="results"></div>`,'<span id="count" class="muted"></span>');
 }
 
 function searchPage(page) {
@@ -201,8 +210,19 @@ function results() {
     total = state.leads.length;
     columns = ['Prospect','Contact','Target plan','Channel','Stage','Notes','Actions'];
     rows = state.leads.filter(x=>match(x,['name','contact','notes'])&&filter('stage',x.stage)&&filter('channel',x.channel)).map(item=>{
-      const cleanPhone = (item.contact||'').replace(/\D/g,'');
-      const waLink = cleanPhone ? `<a class="button secondary-button" style="min-height:30px;padding:4px 8px;font-size:12px!important;" href="https://wa.me/${cleanPhone}" target="_blank">WhatsApp</a>` : '';
+      const routingNumber = '916282800396';
+      const waText = encodeURIComponent(
+        `FIT24 Lead Follow-up\n` +
+        `Name: ${item.name}\n` +
+        `Contact: ${item.contact || '—'}\n` +
+        `Plan: ${item.tier}\n` +
+        `Stage: ${item.stage}\n` +
+        (item.notes ? `Notes: ${item.notes}` : '')
+      );
+      const actionButtons = `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
+        `<a class="button secondary-button" style="min-height:32px;padding:4px 10px;font-size:12px!important;" href="tel:+${routingNumber}">Call</a>` +
+        `<a class="button secondary-button" style="min-height:32px;padding:4px 10px;font-size:12px!important;" href="https://wa.me/${routingNumber}?text=${waText}" target="_blank" rel="noopener">WhatsApp</a>` +
+        `</div>`;
       return [
         `<strong>${escape(item.name)}</strong>`,
         escape(item.contact)||'—',
@@ -210,7 +230,7 @@ function results() {
         item.channel,
         `<select data-lead="${item.id}" aria-label="Stage for ${escape(item.name)}">${options(stages,item.stage)}</select>`,
         `${escape(item.notes)||'—'}<br>${button('Edit note','note',item.id,true)}`,
-        waLink
+        actionButtons
       ];
     });
   } else {
@@ -309,26 +329,26 @@ const actions = {
   },
   'test-call'() {
     playChime();
-    const existingIndex = state.leads.findIndex(l => (l.contact||'').includes('6238920442'));
     const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const existingIndex = state.leads.findIndex(l => l.name === 'Siddharth Rao');
     if (existingIndex >= 0) {
       const caller = state.leads[existingIndex];
       caller.stage = 'New';
-      caller.notes = `[Telephony Call Log at ${timeStr}]: Incoming inquiry received on club phone (+91 62389 20442).\n` + (caller.notes||'');
+      caller.notes = `[Call routed to 6282800396 at ${timeStr}] Follow-up requested on Elite plan.\n` + (caller.notes||'');
       state.leads.splice(existingIndex, 1);
       state.leads.unshift(caller);
     } else {
       state.leads.unshift({
         id: Date.now(),
-        name: 'Inquiry Caller (+91 62389-20442)',
-        contact: '+91 62389 20442',
+        name: 'Siddharth Rao',
+        contact: '+91 98472 55109',
         tier: 'Elite',
         channel: 'Phone',
         stage: 'New',
-        notes: `[Telephony Call Log at ${timeStr}]: Incoming inquiry received on club phone (+91 62389 20442). Caller requested VIP tour & pricing.`
+        notes: `[Call routed to 6282800396 at ${timeStr}] Asked about Elite membership & recovery suite.`
       });
     }
-    commit('📞 Incoming call captured from +91 62389 20442!');
+    commit('Incoming call logged and routed to 6282800396.');
   },
   note(id) {
     const lead = state.leads.find(x=>x.id===Number(id));
