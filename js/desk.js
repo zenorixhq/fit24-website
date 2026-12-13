@@ -210,19 +210,19 @@ function results() {
     total = state.leads.length;
     columns = ['Prospect','Contact','Target plan','Channel','Stage','Notes','Actions'];
     rows = state.leads.filter(x=>match(x,['name','contact','notes'])&&filter('stage',x.stage)&&filter('channel',x.channel)).map(item=>{
-      const routingNumber = '916282800396';
+      const rawDigits = (item.contact||'').replace(/\D/g,'');
+      const cleanPhone = rawDigits.length === 10 ? `91${rawDigits}` : rawDigits;
       const waText = encodeURIComponent(
-        `FIT24 Lead Follow-up\n` +
-        `Name: ${item.name}\n` +
-        `Contact: ${item.contact || '—'}\n` +
-        `Plan: ${item.tier}\n` +
-        `Stage: ${item.stage}\n` +
-        (item.notes ? `Notes: ${item.notes}` : '')
+        `Hi ${item.name}, thanks for enquiring with FIT24! What can we help you with?\n\n` +
+        `Options:\n` +
+        `1. Gym Floor\n` +
+        `2. Boxing\n` +
+        `3. Recovery (Sauna & Ice Bath)`
       );
-      const actionButtons = `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
-        `<a class="button secondary-button" style="min-height:32px;padding:4px 10px;font-size:12px!important;" href="tel:+${routingNumber}">Call</a>` +
-        `<a class="button secondary-button" style="min-height:32px;padding:4px 10px;font-size:12px!important;" href="https://wa.me/${routingNumber}?text=${waText}" target="_blank" rel="noopener">WhatsApp</a>` +
-        `</div>`;
+      const actionButtons = cleanPhone ? `<div style="display:flex;gap:6px;flex-wrap:wrap;">` +
+        `<a class="button secondary-button" style="min-height:32px;padding:4px 10px;font-size:12px!important;" href="tel:+${cleanPhone}">Call</a>` +
+        `<a class="button secondary-button" style="min-height:32px;padding:4px 10px;font-size:12px!important;" href="https://wa.me/${cleanPhone}?text=${waText}" target="_blank" rel="noopener">WhatsApp</a>` +
+        `</div>` : '<span class="muted">—</span>';
       return [
         `<strong>${escape(item.name)}</strong>`,
         escape(item.contact)||'—',
